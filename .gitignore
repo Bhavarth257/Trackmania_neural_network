@@ -1,0 +1,21 @@
+# Python packages and caches (can be reinstalled)
+.venv/
+__pycache__/
+
+# The Linesight project, downloaded only for reading
+reference/
+
+# Settings of this computer
+.mcp.json
+.vscode/
+
+# Training results: they change all the time
+brain_*.pt
+training_*.csv
+
+# Old copy of track_D04.npz
+d05_track.npz
+
+# Personal notes, only on this computer
+CHANGES.md
+PROGRESS.md
