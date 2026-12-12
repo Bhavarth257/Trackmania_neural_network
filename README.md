@@ -2,7 +2,7 @@
 
 A **reinforcement learning** project: a neural network that taught itself to drive
 **D04-Race** in TrackMania Nations Forever, mostly by crashing. It now finishes the track
-in **54.59 s**, faster than the gold medal.
+in **53.02 s**, faster than the gold medal and less than half the time of my own run.
 
 The agent is a DQN (Deep Q-Network), helped by a few human demonstrations at the two
 hardest parts of the track. It runs on a laptop CPU: the network is small (about 79,000
@@ -16,9 +16,9 @@ weights), and it learns by playing the real game at 5x speed.
 | Bronze medal | 78.87 | yes |
 | Silver medal | 64.28 | yes |
 | Gold medal | 55.69 | yes |
-| **The AI's best** | **54.59** | |
+| **The AI's best** | **53.02** | |
 
-The 54.59 s lap is a test lap: the AI drives with no random key presses. The game's
+The 53.02 s lap is a test lap: the AI drives with no random key presses. The game's
 physics are deterministic, so the saved brain drives exactly the same lap every time.
 
 | Attempt | Steps | What happened |
@@ -29,6 +29,9 @@ physics are deterministic, so the saved brain drives exactly the same lap every 
 | 4,820 | 1,102,000 | 71.36 s |
 | 5,390 | 1,259,000 | 62.9 s, an hour after the second set of lessons |
 | 8,020 | 2,042,000 | 54.59 s, after one night of training |
+| 9,250 | 2,458,000 | 53.02 s, the final best |
+
+In total that's 2.46 million steps of 0.1 s, about 68 hours of driving in game time.
 
 ## How it works
 
@@ -96,8 +99,8 @@ is worth more than 50 m in 5 seconds. That alone makes faster driving score high
 
 ![The trained network: 43 inputs, two hidden layers of 256 neurons, 7 outputs, with its strongest weights drawn as lines](docs/network.svg)
 
-This is the network that drives the 54.59 s lap, drawn from its real weights (only the
-strongest 1,150 of 78,336 are shown). Most of the strongest input weights (282 of the top
+This is the network that drives the 53.02 s lap, drawn from its real weights (only the
+strongest 1,150 of 78,336 are shown). Most of the strongest input weights (288 of the top
 450) come from how much the road ahead rises or falls. That isn't proof those inputs matter
 most: heights change by only a few metres, so they are small numbers, and the network needs
 large weights just to use them.
@@ -147,8 +150,8 @@ lower. The AI braked to about 120 km/h and fell down the edge. My recorded line 
 parabola: I had flown over it at around 285 km/h. At in-between speeds the car crashes, and
 the AI had only 2 successes in 20 tries above 200 km/h. So it couldn't find the fast way
 by small improvements. I drove 16 runs over it, kept the 11 fastest (about 410 km/h, no
-braking), and the AI's best lap went from 71.4 s to 62.9 s in an hour and to 54.6 s
-overnight. It now crosses the drop at about 430 km/h.
+braking), and the AI's best lap went from 71.4 s to 62.9 s in an hour, to 54.6 s
+overnight and to 53.0 s the next morning. It now crosses the drop at about 430 km/h.
 
 **How the slow parts were found:** there is no logging of positions. Every saved memory
 stores 3-step discounted points, so the points of each single step, and with them the
@@ -209,11 +212,8 @@ Only one script can be connected to the game at a time.
 - It only knows one track. A new track needs a new recorded line and training from scratch.
 - It only sees numbers, not the screen. It doesn't know about walls or the road edges,
   only the recorded line and its own movement, and learns the rest from crashing.
-
-## Next
-
-- The author medal (52.86 s). The AI's fastest pass through each 100 m adds up to about
-  51 s, but it hasn't put them all into one lap yet.
+- The lap isn't perfect. The AI's fastest passes through each 100 m, taken from different
+  laps, add up to about 51 s. It never put them all into one lap.
 
 ## Credits
 
