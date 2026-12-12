@@ -17,7 +17,6 @@ weights), and it learns by playing the real game at 5x speed.
 | Silver medal | 64.28 | yes |
 | Gold medal | 55.69 | yes |
 | **The AI's best** | **54.59** | |
-| Author medal | 52.86 | not yet |
 
 The 54.59 s lap is a test lap: the AI drives with no random key presses. The game's
 physics are deterministic, so the saved brain drives exactly the same lap every time.

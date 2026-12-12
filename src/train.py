@@ -1,13 +1,3 @@
-"""The AI learns to drive from its own mistakes (a DQN).
-
-    .venv\\Scripts\\python.exe src\\train.py            train, 5x faster than real time
-    .venv\\Scripts\\python.exe src\\train.py --speed 1  train at normal speed
-    .venv\\Scripts\\python.exe src\\train.py --watch    watch the best brain so far drive
-
-Start the game with src\\launch_game.ps1 first. Stop with Ctrl+C: everything learned is
-saved, and the next run continues from there.
-"""
-
 import argparse
 import pickle
 import time
