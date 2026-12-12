@@ -103,6 +103,10 @@ strongest 1,150 of 78,336 are shown). Most of the strongest input weights (282 o
 most: heights change by only a few metres, so they are small numbers, and the network needs
 large weights just to use them.
 
+Each neuron's shade shows how often it is active (above zero) while the AI drives, measured
+on 30,000 of its saved moments. A typical neuron is active about 40 % of the time. 10 neurons
+in the second layer are never active, so they don't affect the driving at all.
+
 Each output is the network's guess of how many points that action leads to. The AI
 presses the key combination with the highest guess. Learning means improving those guesses:
 
