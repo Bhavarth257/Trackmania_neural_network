@@ -1,12 +1,3 @@
-"""The practice loop: turns the game into an "environment" an AI can learn in.
-
-    observation = env.reset()                        start a new attempt
-    observation, reward, ... = env.step(action)      hold some keys for 0.1 s
-
-Run this file directly to watch an AI that only presses random keys:
-    .venv\\Scripts\\python.exe src\\env.py
-"""
-
 import socket
 import struct
 

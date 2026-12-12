@@ -2,7 +2,7 @@
 
 A **reinforcement learning** project: a neural network that taught itself to drive
 **D04-Race** in TrackMania Nations Forever, mostly by crashing. It now finishes the track
-in **53.02 s**, faster than the gold medal and less than half the time of my own run.
+in **52.91 s**, faster than the gold medal and less than half the time of my own run.
 
 The agent is a DQN (Deep Q-Network), helped by a few human demonstrations at the two
 hardest parts of the track. It runs on a laptop CPU: the network is small (about 79,000
@@ -16,10 +16,13 @@ weights), and it learns by playing the real game at 5x speed.
 | Bronze medal | 78.87 | yes |
 | Silver medal | 64.28 | yes |
 | Gold medal | 55.69 | yes |
-| **The AI's best** | **53.02** | |
+| **The AI's best** | **52.91** | |
 
-The 53.02 s lap is a test lap: the AI drives with no random key presses. The game's
+The 52.91 s lap is a test lap: the AI drives with no random key presses. The game's
 physics are deterministic, so the saved brain drives exactly the same lap every time.
+During training, which runs the game at 5x speed, the same brain finished in 53.02 s.
+At normal speed the game's own clock shows 52.91 s, probably because the key presses
+line up slightly differently with the physics at a different game speed.
 
 | Attempt | Steps | What happened |
 |---|---|---|
@@ -29,7 +32,7 @@ physics are deterministic, so the saved brain drives exactly the same lap every 
 | 4,820 | 1,102,000 | 71.36 s |
 | 5,390 | 1,259,000 | 62.9 s, an hour after the second set of lessons |
 | 8,020 | 2,042,000 | 54.59 s, after one night of training |
-| 9,250 | 2,458,000 | 53.02 s, the final best |
+| 9,250 | 2,458,000 | 53.02 s in training, 52.91 s at normal speed: the final best |
 
 In total that's 2.46 million steps of 0.1 s, about 68 hours of driving in game time.
 
@@ -99,7 +102,7 @@ is worth more than 50 m in 5 seconds. That alone makes faster driving score high
 
 ![The trained network: 43 inputs, two hidden layers of 256 neurons, 7 outputs, with its strongest weights drawn as lines](docs/network.svg)
 
-This is the network that drives the 53.02 s lap, drawn from its real weights (only the
+This is the network that drives the 52.91 s lap, drawn from its real weights (only the
 strongest 1,150 of 78,336 are shown). Most of the strongest input weights (288 of the top
 450) come from how much the road ahead rises or falls. That isn't proof those inputs matter
 most: heights change by only a few metres, so they are small numbers, and the network needs
@@ -151,7 +154,7 @@ parabola: I had flown over it at around 285 km/h. At in-between speeds the car c
 the AI had only 2 successes in 20 tries above 200 km/h. So it couldn't find the fast way
 by small improvements. I drove 16 runs over it, kept the 11 fastest (about 410 km/h, no
 braking), and the AI's best lap went from 71.4 s to 62.9 s in an hour, to 54.6 s
-overnight and to 53.0 s the next morning. It now crosses the drop at about 430 km/h.
+overnight and to 52.9 s the next morning. It now crosses the drop at about 430 km/h.
 
 **How the slow parts were found:** there is no logging of positions. Every saved memory
 stores 3-step discounted points, so the points of each single step, and with them the
@@ -160,15 +163,19 @@ road points it saw, that rebuilds where it was and how fast, for its last 300,00
 
 ## Project layout
 
-| File | What it does |
-|---|---|
-| `src/launch_game.ps1` | Starts the game through TMLoader and opens port 8478 for the plugin |
-| `src/speed.py` | Prints the car's live speed. Also holds the socket helpers the other scripts use |
-| `src/control.py` | First test of control: Python holds gas and steers, then restarts |
-| `src/record.py` | Records a human run and saves the track line (`track_D04.npz`) |
-| `src/env.py` | The game as a Gymnasium environment: observations, actions, points, saved moments |
-| `src/train.py` | The DQN: network, replay memory, practice, lessons, training loop, `--watch` |
-| `src/teach.py` | Lets a human drive a hard part and saves it as lessons |
+```
+src/
+├── launch_game.ps1   starts the game through TMLoader and opens port 8478 for the plugin
+├── speed.py          prints the car's live speed; also holds the socket helpers the others use
+├── control.py        first test of control: Python holds gas and steers, then restarts
+├── record.py         records a human run and saves it as the track line
+├── track_D04.npz     the recorded line for D04-Race, one point every 2 m
+├── env.py            the game as a Gymnasium environment: inputs, actions, points, saved moments
+├── train.py          the DQN: network, replay memory, practice, lessons, training loop, --watch
+└── teach.py          lets a human drive a hard part and saves it as lessons
+```
+
+The files are in the order they were made, from the first connection test to training.
 
 Training writes these next to `src` (not in the repo): `brain_D04.pt` (newest brain),
 `brain_D04_best.pt` (best test lap), `memory_D04.npz` (replay memory, about 100 MB),
