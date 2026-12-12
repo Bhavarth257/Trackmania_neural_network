@@ -12,6 +12,8 @@ reference/
 # Training results: they change all the time
 brain_*.pt
 training_*.csv
+memory_*.npz
+lessons_*.pkl
 
 # Old copy of track_D04.npz
 d05_track.npz

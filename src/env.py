@@ -30,6 +30,7 @@ from speed import (
 
 # Messages we send to the plugin
 SET_GAME_SPEED = 6
+JUMP_TO_MOMENT = 7
 KEEP_RACE_RUNNING = 12  # do not open the "finished" menu
 CONSOLE_COMMAND = 14    # same as typing in the TMInterface console
 SET_TIMEOUT = 15
@@ -77,6 +78,8 @@ class TrackmaniaEnv(gym.Env):
         self.sock.settimeout(0.5)
         self.finished = False
         self.paused = False  # True while the game waits for our answer
+        self.start_line = None  # the moment the race starts, to jump back to
+        self.failed_jumps = 0
 
         # Wait for the first message, so the plugin is ready to take settings.
         print("Connected. Start the race if you are still in the menu.")
@@ -122,7 +125,9 @@ class TrackmaniaEnv(gym.Env):
 
     def _look(self):
         """Read the car, update how far it got, and build the observation."""
-        car = get_state(self.sock).dyna.current_state
+        state = get_state(self.sock)
+        self.state_data = bytes(state.data)
+        car = state.dyna.current_state
         position = np.array(car.position, dtype=float)
         rotation = car.rotation.to_numpy().astype(float)
 
@@ -152,23 +157,58 @@ class TrackmaniaEnv(gym.Env):
     # ---------- the two functions every environment has ----------
 
     def reset(self, seed=None, options=None):
-        """Restart the race and wait for the start signal."""
+        """Start a new attempt: at the start line, or at options["moment"] to practise there."""
         super().reset(seed=seed)
+        moment = (options or {}).get("moment") or self.start_line
+
+        # Jumping skips the countdown. After a finish, a real restart is safer.
+        if moment and not self.finished and self.failed_jumps < 5:
+            observation = self._start_from(moment, jump=True)
+            if self.race_time == moment["race_time"] + STEP_MS and self.off_line < OFF_TRACK_M:
+                self.failed_jumps = 0
+                return observation, self._info("")
+            self.failed_jumps += 1
+            print("Could not jump to the saved moment, restarting the race instead.")
+
+        self._restart_race()
+        self.index, self.action, self.race_time = 0, 0, 0
+        self._look()
+        self.start_line = self.moment()
+        return self._start_from(self.start_line, jump=False), self._info("")
+
+    def moment(self):
+        """Everything needed to come back to exactly this moment later."""
+        return {
+            "state": self.state_data,
+            "race_time": self.race_time,
+            "index": self.index,
+            "action": self.action,
+        }
+
+    def _start_from(self, moment, jump):
+        """Begin an attempt at this moment, holding its keys for the first 0.1 s."""
+        if jump:
+            data = moment["state"]
+            self.sock.sendall(struct.pack("ii", JUMP_TO_MOMENT, len(data)) + data)
+        self._set_game_speed(self.game_speed)  # a restart or jump may have reset it
+        self.finished = False
+        self.index = moment["index"]           # which point of the line we have reached
+        self.action = moment["action"]
+        send_keys(self.sock, **ACTIONS[self.action])
+        self.race_time = self._next_step()
+        observation = self._look()
+        self.best_index = self.index
+        self.best_time = self.race_time        # when we reached best_index
+        return observation
+
+    def _restart_race(self):
+        """Restart the race and wait for the start signal."""
         send_keys(self.sock)
         send_int(self.sock, RESTART)
         while self._next_step() >= 0:  # the old attempt is still ending
             pass
         while self._next_step() < 0:   # 3, 2, 1...
             pass
-        self._set_game_speed(self.game_speed)  # a restart may have reset it
-
-        self.race_time = 0
-        self.finished = False
-        self.index = 0                 # which point of the line we have reached
-        self.best_index = 0
-        self.best_time = 0             # when we reached best_index
-        self.action = 0
-        return self._look(), self._info("")
 
     def step(self, action):
         """Hold the chosen keys for 0.1 s and report what happened."""
