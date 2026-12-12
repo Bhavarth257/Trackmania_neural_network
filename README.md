@@ -1,10 +1,12 @@
 # Trackmania neural network
 
-A neural network that taught itself to drive **D04-Race** in TrackMania Nations Forever,
-mostly by crashing. It now finishes the track in **54.59 s**, faster than the gold medal.
+A **reinforcement learning** project: a neural network that taught itself to drive
+**D04-Race** in TrackMania Nations Forever, mostly by crashing. It now finishes the track
+in **54.59 s**, faster than the gold medal.
 
-It runs on a laptop CPU. The network is small (about 79,000 weights), and the AI learns
-by playing the real game at 5x speed, using **reinforcement learning** (a DQN).
+The agent is a DQN (Deep Q-Network), helped by a few human demonstrations at the two
+hardest parts of the track. It runs on a laptop CPU: the network is small (about 79,000
+weights), and it learns by playing the real game at 5x speed.
 
 ## Results
 
