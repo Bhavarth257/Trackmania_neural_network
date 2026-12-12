@@ -95,6 +95,14 @@ is worth more than 50 m in 5 seconds. That alone makes faster driving score high
 43 inputs -> 256 (ReLU) -> 256 (ReLU) -> 7 outputs
 ```
 
+![The trained network: 43 inputs, two hidden layers of 256 neurons, 7 outputs, with its strongest weights drawn as lines](docs/network.svg)
+
+This is the network that drives the 54.59 s lap, drawn from its real weights (only the
+strongest 1,150 of 78,336 are shown). Most of the strongest input weights (282 of the top
+450) come from how much the road ahead rises or falls. That isn't proof those inputs matter
+most: heights change by only a few metres, so they are small numbers, and the network needs
+large weights just to use them.
+
 Each output is the network's guess of how many points that action leads to. The AI
 presses the key combination with the highest guess. Learning means improving those guesses:
 
